@@ -8,7 +8,7 @@
     "X"
   ],
   "scripts": {
-    "test": "npm run prepare && ./node_modules/mocha/bin/mocha test/ --recursive --timeout=10000",
+    "test": "workkit test",
     "prepare": "node -e \"require('prepare-package')()\"",
     "prepare:watch": "node -e \"require('prepare-package/watch')()\""
   },
@@ -47,6 +47,10 @@
   ],
   "author": "ITW Creative Works",
   "license": "ISC",
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
   "bugs": {
     "url": "https://github.com/itw-creative-works/automately/issues"
   },
@@ -57,7 +61,7 @@
     "replace": {}
   },
   "dependencies": {
-    "automately-lib-manager": "^1.0.1",
+    "automately-lib-manager": "^1.0.2",
     "clipboardy": "2.3.0",
     "itwcw-package-analytics": "^1.0.6",
     "jimp": "0.16.2",
@@ -76,6 +80,7 @@
     "ts-node": "10.9.1",
     "typedoc": "0.23.14",
     "typescript": "4.8.3",
-    "version-bump-prompt": "6.1.0"
+    "version-bump-prompt": "6.1.0",
+    "workkit-core": "^0.128.0"
   }
 }

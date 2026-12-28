@@ -67,3 +67,10 @@ node_modules/
 
 # Custom
 /dist/
+
+# Workflow state (workflow spec): settings.json and the agents' add-ons are committed
+.workkit/*
+!.workkit/settings.json
+!.workkit/agents/
+.workkit/agents/*
+!.workkit/agents/*.md
