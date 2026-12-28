@@ -16,5 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 ## [Unreleased]
+
+## [1.0.6] - 2026-12-28
+
 ### Security
 - (no issue) - An install no longer brings `cmake-js`, a build tool, and with it `request`, `form-data` and the old `tar`, the packages with the critical security warnings. What the package does is unchanged.
