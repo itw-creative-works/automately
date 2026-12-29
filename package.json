@@ -58,12 +58,13 @@
   "preparePackage": {
     "input": "./src",
     "output": "./dist",
-    "replace": {}
+    "replace": {},
+    "type": "copy",
+    "hooks": {}
   },
   "dependencies": {
-    "automately-lib-manager": "^1.0.2",
+    "automately-lib-manager": "^1.0.3",
     "clipboardy": "2.3.0",
-    "itwcw-package-analytics": "^1.0.6",
     "jimp": "0.16.2",
     "node-abort-controller": "2.0.0"
   },
@@ -73,7 +74,7 @@
     "istanbul-merge": "1.1.1",
     "jest": "27.1.0",
     "nyc": "15.1.0",
-    "prepare-package": "^1.2.5",
+    "prepare-package": "^2.3.0",
     "rimraf": "3.0.2",
     "sneer": "1.0.1",
     "ts-jest": "27.0.5",

@@ -9,7 +9,6 @@
   <br>
   <img src="https://img.shields.io/librariesio/release/npm/automately.svg">
   <img src="https://img.shields.io/bundlephobia/min/automately.svg">
-  <img src="https://img.shields.io/codeclimate/maintainability-percentage/itw-creative-works/automately.svg">
   <img src="https://img.shields.io/npm/dm/automately.svg">
   <img src="https://img.shields.io/node/v/automately.svg">
   <img src="https://img.shields.io/website/https/itwcreativeworks.com.svg">
@@ -21,32 +20,37 @@
   <a href="https://itwcreativeworks.com">Site</a> | <a href="https://www.npmjs.com/package/automately">NPM Module</a> | <a href="https://github.com/itw-creative-works/automately">GitHub Repo</a>
   <br>
   <br>
-  <strong>automately</strong> is the official npm module of <a href="https://itwcreativeworks.com">AutoMately</a>, a free module for automating mouse and keyboard inputs on Mac, Windows, and Linux.
+  <strong>automately</strong> is a free npm module that automates the mouse, keyboard, screen, clipboard and windows from Node.js on Mac, Windows, and Linux.
 </p>
 
 ## 🦄 Features
-* Automate mouse movements
-* Automate mouse clicks
-* Automate keyboard inputs
-
-<!-- ### 🔑 Getting an API key
-You can use so much of `automately` for free, but if you want to do some advanced stuff, you'll need an API key. You can get one by [signing up for a AutoMately account](https://itwcreativeworks.com/signup). -->
+* Move, click, drag and scroll the mouse
+* Type text and press keys
+* Take screenshots and read the color of a pixel
+* Read and write the clipboard
+* List the open windows
 
 ## 📦 Install AutoMately
-### Option 1: Install via npm
-Install with npm if you plan to use `automately` in a Node project or in the browser.
 ```shell
 npm install automately
 ```
 
+* It needs Node.js 16 or newer.
+* An install brings the native parts for Mac, Windows and Linux.
+* Linux also needs `libX11` and `libXtst` on the computer.
+* On a Mac, the app that runs your script needs the Accessibility and Screen Recording permissions.
+* The examples below use these names:
+
 ```js
-const { keyboard, Key, mouse, Button, screen, Region } = require('automately');
+const {
+  keyboard, Key, mouse, Button, screen, clipboard, getWindows, getActiveWindow,
+  Point, Region, straightTo, centerOf, imageResource, providerRegistry,
+} = require('automately');
 ```
 
 ## ⚡️ Using AutoMately
-After you have followed the install step, you can start using `automately` to automate mouse and keyboard inputs.
-
-For a more in-depth documentation of this library and the AutoMately service, please visit the official AutoMately website.
+* After you have followed the install step, you can start using `automately`.
+* Its calls answer with a promise, so use `await` inside an `async` function.
 
 ### ⌨️ Keyboard Control
 #### Configuration
@@ -62,7 +66,7 @@ Types given keys or strings.
 Example:
 ```js
 await keyboard.type(Key.LeftSuper, Key.Space);
-await keyboard.type('calculator);
+await keyboard.type('calculator');
 ```
 
 #### `keyboard.pressKey(...keys);`
@@ -114,11 +118,19 @@ console.log(position); // Point { x: 500, y: 500 }
 ```
 
 #### `mouse.move(path, movementFunction);`
-Moves the mouse cursor along a given path.
+Moves the mouse cursor along a given path. Without a `movementFunction` it moves at an even speed.
 
 Example:
 ```js
-await mouse.move(straightTo(centerOf(await screen.find('image.png'))));
+await mouse.move(straightTo(new Point(500, 500)));
+```
+
+#### `mouse.click(button);`
+Clicks a mouse button where the cursor is.
+
+Example:
+```js
+await mouse.click(Button.LEFT);
 ```
 
 ### 🖥 Screen Control
@@ -143,84 +155,38 @@ await mouse.move(straightTo(centerOf(await screen.find('image.png'))));
   ```js
   screen.config.highlightOpacity = 0.7;
   ```
-- **resourceDirectory**: Configures the asset directory for image resources.<br>
+- **resourceDirectory**: Configures the folder `imageResource()` reads its images from. The default is the folder your script runs in.<br>
   Example:
   ```js
   screen.config.resourceDirectory = '/path/to/resources';
   ```
 
-#### `screen.capture(filePath);`
-Captures a screenshot and stores it to the filesystem.
+#### `screen.capture(fileName, fileType, folder);`
+* Takes a screenshot and answers the path of the file it wrote.
+* The file is a PNG in the folder your script runs in, unless you name another type or folder.
 
 Example:
 ```js
-await screen.capture('/path/to/screenshot.png');
+const { FileType } = require('automately');
+
+await screen.capture('screenshot');
+await screen.capture('screenshot', FileType.JPG, '/path/to/folder');
 ```
 
-#### `screen.captureRegion(region, filePath);`
-Captures a screenshot of a specific region and stores it to the filesystem.
+#### `screen.captureRegion(fileName, region, fileType, folder);`
+Takes a screenshot of one region, and answers the path of the file it wrote.
 
 Example:
 ```js
-const region = new Region(0, 0, 100, 100);
-await screen.captureRegion(region, '/path/to/region_screenshot.png');
-```
-
-#### `screen.find(imageResource);`
-Finds a match for a given image on the screen.
-
-Example:
-```js
-await mouse.move(straightTo(centerOf(await screen.find('image.png'))));
-```
-
-#### `screen.findAll(imageResource);`
-Finds all matches for a given image on the screen.
-
-Example:
-```js
-const matches = await screen.findAll('image.png');
-for (const match of matches) {
-    await mouse.move(straightTo(centerOf(match)));
-}
+await screen.captureRegion('region_screenshot', new Region(0, 0, 100, 100));
 ```
 
 #### `screen.highlight(region);`
-Displays an opaque window overlay for easier visual follow-up.
+Displays a colored window over a region for easier visual follow-up.
 
 Example:
 ```js
-await screen.highlight(await screen.find('image.png'));
-```
-
-#### `screen.on(query, callback);`
-Registers callbacks executed upon finding a match for a template image.
-
-Example:
-```js
-const colorQuery = pixelWithColor(new RGBA(0, 0, 0, 255));
-const secondQuery = pixelWithColor(new RGBA(43, 45, 48, 255));
-
-screen.on(colorQuery, async (matchResult) => {
-    await mouse.move(straightTo(matchResult.location));
-});
-
-screen.on(secondQuery, async (matchResult) => {
-    console.log('Second query found');
-});
-
-await screen.find(colorQuery); // Triggers callback
-await mouse.move(straightTo(new Point(100, 100)));
-await screen.find(secondQuery); // Triggers callback
-await screen.find(colorQuery); // Triggers callback again
-```
-
-#### `screen.waitFor(imageResource, timeoutMs, intervalMs);`
-Waits for a match for a given image on the screen within a specified timeout.
-
-Example:
-```js
-await mouse.move(straightTo(centerOf(await screen.waitFor('image.png', 3000, 500))));
+await screen.highlight(new Region(100, 100, 200, 200));
 ```
 
 #### `screen.colorAt(point);`
@@ -250,8 +216,84 @@ const height = await screen.height();
 console.log(height); // e.g. 1080
 ```
 
-## 📝 What Can AutoMately do?
-AutoMately is a free text snippet manager that lets you [create custom text snippets](https://itwcreativeworks.com) that you can access on all of your devices!
+### 🔍 Finding an Image on the Screen
+* `automately` comes without an image finder. Until you register one, `find`, `findAll` and `waitFor` fail with `No ImageFinder registered`.
+* A finder is an object with two functions, `findMatch(request)` and `findMatches(request)`, which answer a `MatchResult` and a list of them.
+
+```js
+providerRegistry.registerImageFinder(myImageFinder);
+```
+
+#### `screen.find(image);`
+Finds a match for a given image on the screen, and answers its region.
+
+Example:
+```js
+const region = await screen.find(imageResource('image.png'));
+await mouse.move(straightTo(centerOf(region)));
+```
+
+#### `screen.findAll(image);`
+Finds all matches for a given image on the screen.
+
+Example:
+```js
+const matches = await screen.findAll(imageResource('image.png'));
+for (const match of matches) {
+  await mouse.move(straightTo(centerOf(match)));
+}
+```
+
+#### `screen.waitFor(image, timeoutMs, intervalMs);`
+Waits for a match for a given image on the screen within a specified timeout.
+
+Example:
+```js
+const region = await screen.waitFor(imageResource('image.png'), 3000, 500);
+```
+
+#### `screen.on(image, callback);`
+Registers a callback that runs each time the image is found.
+
+Example:
+```js
+const image = await imageResource('image.png');
+
+screen.on(image, async (matchResult) => {
+  await mouse.move(straightTo(centerOf(matchResult.location)));
+});
+
+await screen.find(image); // Triggers the callback
+```
+
+### 📋 Clipboard
+* `clipboard.copy(text)` writes the clipboard, and `clipboard.paste()` returns what it holds.
+
+```js
+await clipboard.copy('Hello');
+console.log(await clipboard.paste()); // Hello
+```
+
+### 🪟 Windows
+#### `getWindows();`
+* Returns the open windows. `getActiveWindow()` returns the one in front.
+
+```js
+for (const window of await getWindows()) {
+  console.log(await window.title, await window.region);
+}
+```
+
+## 🔨 Build and Test
+```shell
+npm install
+npm test
+```
+
+* There is nothing to build: this repo does not hold the source of `dist/`, which ships in the npm package.
+* The test loads the package and lists the open windows. It never moves the mouse and never types.
+* In a clone without `dist/` the test skips.
+* `automately` calls the computer through [`automately-lib-manager`](https://github.com/itw-creative-works/automately-lib-manager), which picks the native part for the system it runs on.
 
 ## 🗨️ Final Words
 If you are still having difficulty, we would love for you to post

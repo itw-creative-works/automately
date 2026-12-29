@@ -27,7 +27,7 @@
 ## What an install brings
 
 - `dependencies` holds only what the package loads at run time. A build tool goes under `devDependencies`: every app that installs automately gets each of these packages.
-  - Two stay there that no code loads: `itwcw-package-analytics`, whose install script reports the install, and `node-abort-controller`, which the shipped types name.
+  - One stays there that no code loads: `node-abort-controller`, which the shipped types name.
 - `.npmignore` alone says what stays out of the package, since npm then reads no `.gitignore`. A new private folder gets its line there.
 - `npm pack --dry-run --ignore-scripts` lists what would go out.
 
@@ -37,7 +37,7 @@
 - A step that asks for a new version below it: move the range in `package.json`, then `npm install`, so that `package-lock.json` follows.
 - `workkit ship --version <x.y.z>`, from the repo's root, makes the release commit and publishes. The version is never moved by hand: the ship refuses a file that is at that version already.
 - Each publish runs `prepare`. With no `src/` it builds nothing. It writes `{version}` in the main file and its own two scripts in `package.json`, and clears the package on jsDelivr. It needs `node_modules`.
-  - During a publish it also removes every `.env`, `.env.local`, `.env.development`, `.env.production` and `.DS_Store` in the repo. Keep no such file here.
+  - During a publish it also removes every `.DS_Store` in the repo, and stops when the package would hold an `.env` file.
 
 ## Tests
 
