@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 - [#1](https://github.com/itw-creative-works/automately/issues/1) - The README says what the package does today: every example uses calls it has, and it says that finding an image on the screen needs a finder of your own.
+
+## [1.0.7] - 2026-12-28
+
+### Changed
 - (no issue) - Built with `prepare-package` 2. What the package does is unchanged.
 
 ### Removed
